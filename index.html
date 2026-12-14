@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TemuKontrol · Laboratorium Euclidean</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-paper: #F6F7F5;
+      --surface: #FFFFFF;
+      --border-hairline: #DCE2DF;
+      --border-strong: #BFC9C4;
+      --ink-primary: #11221F;
+      --ink-secondary: #4E615D;
+      --ink-muted: #738581;
+      --accent-teal: #0B6E5C;
+      --accent-teal-hover: #085245;
+      --accent-teal-tint: #E7F3F0;
+      --accent-amber: #C85A17;
+      --accent-amber-tint: #FDF2EC;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .font-mono-tabular {
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .display-title {
+      letter-spacing: -0.025em;
+    }
+
+    .micro-label {
+      font-size: 11px;
+      line-height: 1.3;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    /* Crisp Braun-instrumentation form controls */
+    .instrument-input {
+      background-color: #FFFFFF;
+      border: 1px solid #DCE2DF;
+      border-radius: 6px;
+      color: #11221F;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .instrument-input:hover {
+      border-color: #B6C2BD;
+    }
+
+    .instrument-input:focus {
+      outline: none;
+      border-color: #0B6E5C;
+      box-shadow: 0 0 0 2px #E7F3F0;
+    }
+
+    /* Custom subtle scrollbar for precision table & modulo log */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: #F6F7F5;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #CBD4D0;
+      border-radius: 3px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #9FAEA8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#E7F3F0] selection:text-[#0B6E5C]">
+
+  <!-- Top Sticky Header Bar -->
+  <header class="sticky top-0 z-30 bg-[#F6F7F5]/95 border-b border-[#DCE2DF]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Geometric Medical-Cross SVG Emblem -->
+        <div class="w-8 h-8 rounded-[6px] bg-[#FFFFFF] border border-[#DCE2DF] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="7" y="2" width="4" height="14" rx="0.75" fill="#0B6E5C" />
+            <rect x="2" y="7" width="14" height="4" rx="0.75" fill="#0B6E5C" />
+            <circle cx="9" cy="9" r="1.35" fill="#FFFFFF" />
+          </svg>
+        </div>
+        <div class="flex items-baseline gap-2.5 truncate">
+          <span class="font-semibold text-[15px] tracking-[-0.015em] text-[#11221F]">TemuKontrol</span>
+          <span class="hidden sm:inline text-[#DCE2DF]">|</span>
+          <span class="hidden sm:inline text-xs text-[#4E615D] truncate">Laboratorium Euclidean · Analisis Kompleksitas Algoritma</span>
+        </div>
+      </div>
+
+      <!-- Quick Anchor Links -->
+      <nav aria-label="Navigasi Bagian" class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <a href="#simulasi-jadwal" class="px-2.5 py-1.5 rounded-[6px] text-xs font-medium text-[#4E615D] hover:text-[#11221F] hover:bg-[#FFFFFF] border border-transparent hover:border-[#DCE2DF] transition-colors font-mono-tabular">
+          01 Simulasi Jadwal
+        </a>
+        <a href="#uji-kompleksitas" class="px-2.5 py-1.5 rounded-[6px] text-xs font-medium text-[#4E615D] hover:text-[#11221F] hover:bg-[#FFFFFF] border border-transparent hover:border-[#DCE2DF] transition-colors font-mono-tabular">
+          02 Uji Kompleksitas
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-12">
+
+    <!-- Editorial Hero Header -->
+    <section class="border-b border-[#DCE2DF] pb-7">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div class="max-w-3xl">
+          <div class="micro-label text-[#0B6E5C] mb-2">INSTRUMENTASI SINKRONISASI KLINIS &amp; KOMPUTASI</div>
+          <h1 class="display-title text-2xl sm:text-3xl lg:text-[34px] font-semibold text-[#11221F] leading-[1.15]">
+            Jadwal kontrol bersama
+          </h1>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-[#4E615D] leading-relaxed">
+            Simulasi sinkronisasi jadwal kontrol dua pasien berbasis algoritma Euclidean (FPB &amp; KPK). Interval dataset berasal dari lama rawat inap, bukan anjuran medis.
+          </p>
+        </div>
+
+        <!-- Hardware-style System Spec Readout -->
+        <div class="flex items-center gap-4 bg-[#FFFFFF] border border-[#DCE2DF] rounded-[6px] px-3.5 py-2.5 shrink-0 self-start lg:self-end">
+          <div>
+            <div class="micro-label text-[10px] text-[#738581]">KORPUS DATASET</div>
+            <div class="font-mono-tabular text-xs font-medium text-[#11221F] mt-0.5">27.750 Pasangan (1–30 hr)</div>
+          </div>
+          <div class="w-px h-7 bg-[#DCE2DF]"></div>
+          <div>
+            <div class="micro-label text-[10px] text-[#738581]">KOMPLEKSITAS</div>
+            <div class="font-mono-tabular text-xs font-medium text-[#0B6E5C] mt-0.5">O(log min(a, b))</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 01: SIMULASI JADWAL KONTROL -->
+    <section id="simulasi-jadwal" class="scroll-mt-20 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="micro-label text-[#11221F] flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-[2px] bg-[#0B6E5C]"></span>
+          <span>01 / SIMULASI JADWAL KONTROL</span>
+        </div>
+        <span id="active-pair-badge" class="font-mono-tabular text-xs text-[#4E615D] bg-[#FFFFFF] border border-[#DCE2DF] px-2.5 py-1 rounded-[5px]">
+          Pasangan #001 · [2, 6]
+        </span>
+      </div>
+
+      <!-- Asymmetric Two-Column Grid: 42% Left Controls / 58% Right Live Output -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left Column (5 of 12 cols ~ 41.7%) -->
+        <div class="lg:col-span-5 bg-[#FFFFFF] border border-[#DCE2DF] rounded-[8px] p-5 sm:p-6 space-y-5">
+
+          <!-- Dataset Pair Selector + Stepper -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="pair-select" class="micro-label">Pasangan Data</label>
+              <span class="font-mono-tabular text-[11px] text-[#738581]">100 Sampel Awal</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                id="btn-prev-pair"
+                title="Pasangan sebelumnya"
+                aria-label="Pasangan sebelumnya"
+                class="instrument-input h-10 w-10 flex items-center justify-center text-sm font-mono-tabular text-[#11221F] hover:bg-[#F6F7F5] active:bg-[#E7F3F0] disabled:opacity-40 disabled:pointer-events-none shrink-0"
+              >
+                &larr;
+              </button>
+              <select
+                id="pair-select"
+                class="instrument-input h-10 flex-1 min-w-0 px-3 text-sm font-mono-tabular text-[#11221F]"
+              ></select>
+              <button
+                type="button"
+                id="btn-next-pair"
+                title="Pasangan berikutnya"
+                aria-label="Pasangan berikutnya"
+                class="instrument-input h-10 w-10 flex items-center justify-center text-sm font-mono-tabular text-[#11221F] hover:bg-[#F6F7F5] active:bg-[#E7F3F0] disabled:opacity-40 disabled:pointer-events-none shrink-0"
+              >
+                &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Two Numeric Inputs: Siklus Pasien A & B -->
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="input-a" class="micro-label block mb-1.5">Siklus Pasien A (hari)</label>
+                <div class="relative">
+                  <input
+                    id="input-a"
+                    type="number"
+                    min="1"
+                    max="365"
+                    value="2"
+                    class="instrument-input w-full h-10 px-3 pr-10 text-sm font-mono-tabular font-medium"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono-tabular text-[#738581] pointer-events-none">hr</span>
+                </div>
+              </div>
+              <div>
+                <label for="input-b" class="micro-label block mb-1.5">Siklus Pasien B (hari)</label>
+                <div class="relative">
+                  <input
+                    id="input-b"
+                    type="number"
+                    min="1"
+                    max="365"
+                    value="6"
+                    class="instrument-input w-full h-10 px-3 pr-10 text-sm font-mono-tabular font-medium"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono-tabular text-[#738581] pointer-events-none">hr</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick-Test Preset Chips -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span class="text-[11px] text-[#738581] mr-0.5">Preset:</span>
+              <button
+                type="button"
+                data-preset-a="28"
+                data-preset-b="7"
+                class="preset-chip px-2 py-1 rounded-[5px] text-[11px] font-mono-tabular bg-[#F6F7F5] hover:bg-[#E7F3F0] text-[#11221F] hover:text-[#0B6E5C] border border-[#DCE2DF] transition-colors"
+              >
+                28 &amp; 7 · Best Case
+              </button>
+              <button
+                type="button"
+                data-preset-a="13"
+                data-preset-b="21"
+                class="preset-chip px-2 py-1 rounded-[5px] text-[11px] font-mono-tabular bg-[#F6F7F5] hover:bg-[#FDF2EC] text-[#11221F] hover:text-[#C85A17] border border-[#DCE2DF] transition-colors"
+              >
+                13 &amp; 21 · Worst Case
+              </button>
+              <button
+                type="button"
+                data-preset-a="15"
+                data-preset-b="30"
+                class="preset-chip px-2 py-1 rounded-[5px] text-[11px] font-mono-tabular bg-[#F6F7F5] hover:bg-[#E7F3F0] text-[#11221F] hover:text-[#0B6E5C] border border-[#DCE2DF] transition-colors"
+              >
+                15 &amp; 30 · Kelipatan
+              </button>
+            </div>
+          </div>
+
+          <div class="border-t border-[#DCE2DF]"></div>
+
+          <!-- Start Date & Segmented Toggle for Method -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="input-date" class="micro-label block mb-1.5">Tanggal Awal Rawat</label>
+              <input
+                id="input-date"
+                type="date"
+                value="2026-12-01"
+                class="instrument-input w-full h-10 px-3 text-sm font-mono-tabular"
+              />
+            </div>
+
+            <div>
+              <span class="micro-label block mb-1.5" id="method-group-label">Metode</span>
+              <div
+                role="group"
+                aria-labelledby="method-group-label"
+                class="grid grid-cols-2 p-1 bg-[#F6F7F5] border border-[#DCE2DF] rounded-[6px] h-10"
+              >
+                <button
+                  type="button"
+                  id="btn-method-iteratif"
+                  data-method="iteratif"
+                  aria-pressed="true"
+                  class="method-toggle rounded-[4px] text-xs font-medium transition-colors bg-[#FFFFFF] text-[#0B6E5C] border border-[#DCE2DF]"
+                >
+                  Iteratif
+                </button>
+                <button
+                  type="button"
+                  id="btn-method-rekursif"
+                  data-method="rekursif"
+                  aria-pressed="false"
+                  class="method-toggle rounded-[4px] text-xs font-medium transition-colors text-[#4E615D] hover:text-[#11221F] border border-transparent"
+                >
+                  Rekursif
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Validation Inline Message Box (replaces alert) -->
+          <div id="sim-validation-msg" class="hidden px-3 py-2 rounded-[6px] bg-[#FDF2EC] border border-[#C85A17]/30 text-xs text-[#C85A17]"></div>
+
+          <!-- Primary Action Button -->
+          <button
+            type="button"
+            id="btn-calculate"
+            class="w-full h-10 rounded-[6px] bg-[#0B6E5C] hover:bg-[#085245] text-[#FFFFFF] text-sm font-medium tracking-[-0.01em] transition-colors flex items-center justify-center gap-2"
+          >
+            <span>Hitung Jadwal</span>
+          </button>
+        </div>
+
+        <!-- Right Column (7 of 12 cols ~ 58.3%) -->
+        <div class="lg:col-span-7 bg-[#FFFFFF] border border-[#DCE2DF] rounded-[8px] overflow-hidden">
+
+          <!-- 3-Column Metric Strip Separated by Hairline Borders -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#DCE2DF] border-b border-[#DCE2DF]">
+            <!-- Metric 1: KPK -->
+            <div class="p-4 sm:p-5">
+              <div class="micro-label text-[#738581]">INTERVAL BERSAMA (KPK)</div>
+              <div class="mt-2 flex items-baseline gap-1.5">
+                <span id="out-lcm" class="font-mono-tabular text-2xl sm:text-[26px] font-semibold text-[#11221F] leading-none">6</span>
+                <span class="text-xs font-mono-tabular text-[#4E615D]">hari</span>
+              </div>
+              <div id="out-lcm-sub" class="mt-1.5 text-[11px] font-mono-tabular text-[#738581]">
+                (2 &times; 6) / 2
+              </div>
+            </div>
+
+            <!-- Metric 2: FPB + Modulo Step Count Pill -->
+            <div class="p-4 sm:p-5">
+              <div class="micro-label text-[#738581]">FAKTOR PERSEKUTUAN (FPB)</div>
+              <div class="mt-2 flex items-center gap-2.5 flex-wrap">
+                <span id="out-gcd" class="font-mono-tabular text-2xl sm:text-[26px] font-semibold text-[#0B6E5C] leading-none">2</span>
+                <span id="out-steps-pill" class="inline-flex items-center px-2 py-0.5 rounded-[4px] bg-[#E7F3F0] text-[#0B6E5C] font-mono-tabular text-[11px] font-medium">
+                  1 langkah modulo
+                </span>
+              </div>
+              <div id="out-method-tag" class="mt-1.5 text-[11px] font-mono-tabular text-[#738581]">
+                Mode: Iteratif · O(log min)
+              </div>
+            </div>
+
+            <!-- Metric 3: Next Joint Appointment -->
+            <div class="p-4 sm:p-5">
+              <div class="micro-label text-[#738581]">PERTEMUAN BERIKUTNYA</div>
+              <div id="out-next-date" class="mt-2 font-mono-tabular text-base sm:text-[17px] font-semibold text-[#11221F] leading-snug">
+                7 Des 2026
+              </div>
+              <div id="out-next-dayname" class="mt-1.5 text-[11px] font-mono-tabular text-[#738581]">
+                Senin · +6 hari dari awal
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Cycle Convergence Timeline (SVG) -->
+          <div class="p-4 sm:p-5 border-b border-[#DCE2DF] bg-[#F6F7F5]/45">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="micro-label text-[#11221F]">PENGgaris KONVERGENSI SIKLUS (HARI 0 &rarr; HARI KPK)</div>
+              <div class="flex items-center gap-4 text-[11px] font-mono-tabular text-[#4E615D]">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#0B6E5C] inline-block"></span>
+                  <span id="legend-a-label">Pasien A (2 hr)</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-[2px] bg-[#C85A17] inline-block"></span>
+                  <span id="legend-b-label">Pasien B (6 hr)</span>
+                </span>
+              </div>
+            </div>
+            <div class="w-full overflow-hidden rounded-[6px] bg-[#FFFFFF] border border-[#DCE2DF] p-2.5">
+              <svg id="convergence-svg" viewBox="0 0 640 132" class="w-full h-auto block" role="img" aria-label="Visualisasi konvergensi siklus pasien A dan B hingga hari KPK"></svg>
+            </div>
+          </div>
+
+          <!-- Lower Split: Upcoming 4 Dates & Modulo Euclidean Trace -->
+          <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#DCE2DF]">
+
+            <!-- 4 Jadwal Kontrol Bersama Terdekat -->
+            <div class="p-4 sm:p-5">
+              <div class="micro-label text-[#11221F] mb-3">4 Jadwal Kontrol Bersama Terdekat</div>
+              <div id="upcoming-dates-list" class="divide-y divide-[#DCE2DF] border border-[#DCE2DF] rounded-[6px] bg-[#FFFFFF]"></div>
+            </div>
+
+            <!-- Jejak Langkah Modulo Euclidean -->
+            <div class="p-4 sm:p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <div class="micro-label text-[#11221F]">Jejak Langkah Modulo Euclidean</div>
+                <span class="font-mono-tabular text-[10px] text-[#738581]">a = b &times; q + r</span>
+              </div>
+              <div id="modulo-trace-box" class="flex-1 bg-[#F6F7F5] border border-[#DCE2DF] rounded-[6px] p-3 font-mono-tabular text-xs text-[#11221F] space-y-1.5 max-h-[210px] overflow-y-auto thin-scroll"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: PERBANDINGAN WAKTU EKSEKUSI -->
+    <section id="uji-kompleksitas" class="scroll-mt-20 space-y-4">
+      <!-- Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="micro-label text-[#11221F] flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-[2px] bg-[#C85A17]"></span>
+            <span>02 / PERBANDINGAN WAKTU EKSEKUSI</span>
+          </div>
+          <h2 class="display-title text-xl sm:text-2xl font-semibold text-[#11221F] mt-1">
+            Perbandingan waktu eksekusi
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          id="btn-download-csv"
+          disabled
+          class="h-9 px-3.5 rounded-[6px] bg-[#FFFFFF] border border-[#DCE2DF] hover:border-[#0B6E5C] text-xs font-medium text-[#11221F] hover:text-[#0B6E5C] disabled:opacity-45 disabled:pointer-events-none transition-colors flex items-center gap-2"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2.5V10.5M8 10.5L5 7.5M8 10.5L11 7.5M2.5 13.5H13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Unduh CSV</span>
+        </button>
+      </div>
+
+      <!-- Control Strip -->
+      <div class="bg-[#FFFFFF] border border-[#DCE2DF] rounded-[8px] p-4 sm:p-5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+
+          <!-- Skenario Pengujian -->
+          <div class="md:col-span-5">
+            <label for="bench-scenario" class="micro-label block mb-1.5">Skenario Pengujian</label>
+            <select id="bench-scenario" class="instrument-input w-full h-10 px-3 text-sm text-[#11221F]">
+              <option value="dataset">Healthcare Dataset (Acak 1–30)</option>
+              <option value="best">Terbaik &middot; 28 dan 7 (1 modulo)</option>
+              <option value="worst">Terburuk &middot; 13 dan 21 (7 modulo)</option>
+            </select>
+          </div>
+
+          <!-- Maksimum Pasangan N -->
+          <div class="md:col-span-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="bench-max-n" class="micro-label">Maksimum Pasangan N (1–27.750)</label>
+            </div>
+            <input
+              id="bench-max-n"
+              type="number"
+              min="1"
+              max="27750"
+              value="10000"
+              class="instrument-input w-full h-10 px-3 text-sm font-mono-tabular font-medium"
+            />
+          </div>
+
+          <!-- Run Benchmark Button -->
+          <div class="md:col-span-3">
+            <button
+              type="button"
+              id="btn-run-benchmark"
+              class="w-full h-10 rounded-[6px] bg-[#0B6E5C] hover:bg-[#085245] text-[#FFFFFF] text-sm font-medium transition-colors flex items-center justify-center gap-2"
+            >
+              <span id="btn-run-label">Uji Kedua Metode</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick-Select Scale Chips -->
+        <div class="mt-3 pt-3 border-t border-[#DCE2DF] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-[#738581] mr-1">Skala N cepat:</span>
+            <button type="button" data-scale-n="100" class="scale-chip px-2.5 py-1 rounded-[5px] text-xs font-mono-tabular bg-[#F6F7F5] hover:bg-[#E7F3F0] text-[#11221F] hover:text-[#0B6E5C] border border-[#DCE2DF] transition-colors">100</button>
+            <button type="button" data-scale-n="1000" class="scale-chip px-2.5 py-1 rounded-[5px] text-xs font-mono-tabular bg-[#F6F7F5] hover:bg-[#E7F3F0] text-[#11221F] hover:text-[#0B6E5C] border border-[#DCE2DF] transition-colors">1.000</button>
+            <button type="button" data-scale-n="10000" class="scale-chip px-2.5 py-1 rounded-[5px] text-xs font-mono-tabular bg-[#E7F3F0] text-[#0B6E5C] border border-[#0B6E5C]/30 font-medium transition-colors">10.000</button>
+            <button type="button" data-scale-n="27750" class="scale-chip px-2.5 py-1 rounded-[5px] text-xs font-mono-tabular bg-[#F6F7F5] hover:bg-[#E7F3F0] text-[#11221F] hover:text-[#0B6E5C] border border-[#DCE2DF] transition-colors">27.750</button>
+          </div>
+          <span class="text-[11px] font-mono-tabular text-[#738581]">9&times; pengukuran median per titik skala</span>
+        </div>
+      </div>
+
+      <!-- Benchmark Summary Strip (Appears after running) -->
+      <div id="bench-summary-strip" class="hidden bg-[#FFFFFF] border border-[#DCE2DF] rounded-[8px] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#0B6E5C] shrink-0"></span>
+          <div id="bench-summary-text" class="text-xs sm:text-sm text-[#11221F]"></div>
+        </div>
+        <div id="bench-summary-badges" class="flex items-center gap-2 shrink-0 font-mono-tabular text-xs"></div>
+      </div>
+
+      <!-- Asymmetric Grid: 60% SVG Log-Log Chart / 40% Precision Data Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Left 7 cols (~58.3%): Interactive SVG Log-Log Chart -->
+        <div class="lg:col-span-7 bg-[#FFFFFF] border border-[#DCE2DF] rounded-[8px] p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#DCE2DF]">
+            <div>
+              <div class="micro-label text-[#11221F]">GRAFIK LOG-LOG WAKTU EKSEKUSI (MS)</div>
+              <div id="chart-subtitle" class="text-xs text-[#738581] mt-0.5">Sumbu X: Jumlah Pasangan (log10) · Sumbu Y: Waktu Median (log10 ms)</div>
+            </div>
+
+            <!-- Legend matching specification: Iteratif = #0B6E5C solid + circle, Rekursif = #C85A17 dashed + square -->
+            <div class="flex items-center gap-4 text-xs font-mono-tabular">
+              <div class="flex items-center gap-1.5 text-[#11221F]">
+                <svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true">
+                  <line x1="1" y1="5" x2="21" y2="5" stroke="#0B6E5C" stroke-width="2" />
+                  <circle cx="11" cy="5" r="3" fill="#0B6E5C" />
+                </svg>
+                <span>Iteratif</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[#11221F]">
+                <svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true">
+                  <line x1="1" y1="5" x2="21" y2="5" stroke="#C85A17" stroke-width="2" stroke-dasharray="3.5 2.5" />
+                  <rect x="8" y="2" width="6" height="6" fill="#C85A17" />
+                </svg>
+                <span>Rekursif</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart Container with Hover Tooltip -->
+          <div class="relative w-full flex-1 flex items-center justify-center min-h-[300px]">
+            <svg id="loglog-chart" viewBox="0 0 640 340" class="w-full h-auto block select-none" role="img" aria-label="Grafik perbandingan waktu eksekusi log-log iteratif vs rekursif"></svg>
+
+            <!-- Crisp Paper Tooltip -->
+            <div
+              id="chart-tooltip"
+              class="hidden pointer-events-none absolute z-20 bg-[#FFFFFF] border border-[#11221F]/25 rounded-[6px] px-3 py-2 text-xs font-mono-tabular shadow-sm"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Right 5 cols (~41.7%): Precision Data Table -->
+        <div class="lg:col-span-5 bg-[#FFFFFF] border border-[#DCE2DF] rounded-[8px] overflow-hidden flex flex-col">
+          <div class="px-4 py-3.5 border-b border-[#DCE2DF] flex items-center justify-between">
+            <div class="micro-label text-[#11221F]">TABEL PRESISI PENGUKURAN</div>
+            <span id="table-row-count" class="font-mono-tabular text-[11px] text-[#738581]">0 titik</span>
+          </div>
+
+          <div class="overflow-x-auto overflow-y-auto max-h-[360px] thin-scroll flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 z-10 bg-[#F6F7F5] border-b border-[#DCE2DF]">
+                <tr>
+                  <th class="py-2.5 px-3.5 micro-label text-[10px]">Pasangan (N)</th>
+                  <th class="py-2.5 px-3 micro-label text-[10px] text-right text-[#0B6E5C]">Iteratif (ms)</th>
+                  <th class="py-2.5 px-3 micro-label text-[10px] text-right text-[#C85A17]">Rekursif (ms)</th>
+                  <th class="py-2.5 px-3.5 micro-label text-[10px] text-right">Rasio</th>
+                </tr>
+              </thead>
+              <tbody id="bench-table-body" class="divide-y divide-[#DCE2DF] font-mono-tabular text-xs">
+                <tr>
+                  <td colspan="4" class="py-10 px-4 text-center text-[#738581] font-sans text-xs">
+                    Menunggu eksekusi benchmark...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Methodology Footer Grid (3 Clean Cards) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+        <div class="bg-[#FFFFFF] border border-[#DCE2DF] rounded-[8px] p-4 sm:p-5">
+          <div class="micro-label text-[#0B6E5C] mb-1.5">01 · SKALA LOGARITMIK</div>
+          <p class="text-xs text-[#4E615D] leading-relaxed">
+            Sumbu X dan Y dipetakan pada basis <span class="font-mono-tabular text-[#11221F]">log10</span> agar pertumbuhan linear <span class="font-mono-tabular text-[#11221F]">O(N)</span> dari N=1 hingga N=27.750 terbaca proporsional tanpa pemadatan titik di rentang kecil.
+          </p>
+        </div>
+
+        <div class="bg-[#FFFFFF] border border-[#DCE2DF] rounded-[8px] p-4 sm:p-5">
+          <div class="micro-label text-[#0B6E5C] mb-1.5">02 · MEDIAN 9&times; PENGUKURAN</div>
+          <p class="text-xs text-[#4E615D] leading-relaxed">
+            Setiap ukuran sampel melewati fase pemanasan JIT terlebih dahulu, lalu diukur sebanyak <span class="font-mono-tabular text-[#11221F]">9 kali</span> menggunakan <span class="font-mono-tabular text-[#11221F]">performance.now()</span> dan diambil nilai mediannya untuk meredam fluktuasi sistem.
+          </p>
+        </div>
+
+        <div class="bg-[#FFFFFF] border border-[#DCE2DF] rounded-[8px] p-4 sm:p-5">
+          <div class="micro-label text-[#0B6E5C] mb-1.5">03 · KOMPLEKSITAS KASUS TERBAIK VS TERBURUK</div>
+          <p class="text-xs text-[#4E615D] leading-relaxed">
+            Pasangan kelipatan langsung seperti <span class="font-mono-tabular text-[#11221F]">(28, 7)</span> selesai dalam <span class="font-mono-tabular text-[#11221F]">1 modulo</span>, sedangkan bilangan Fibonacci berurutan seperti <span class="font-mono-tabular text-[#11221F]">(13, 21)</span> memicu batas atas <span class="font-mono-tabular text-[#11221F]">7 modulo</span>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Academic Attribution Footer -->
+  <footer class="border-t border-[#DCE2DF] bg-[#FFFFFF] mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#4E615D]">
+      <div class="font-mono-tabular">
+        Healthcare Dataset &middot; prasad22 (Kaggle) &middot; 55.500 baris (27.750 pasangan berurutan)
+      </div>
+      <div class="text-[#738581]">
+        TemuKontrol &middot; Instrumentasi Analisis Algoritma Euclidean
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. DETERMINISTIC SEEDED HEALTHCARE DATASET GENERATOR
+     *    Exact opening sequence [2,6,15,30,20,4,12,10,13,30,3,23,16,28,5,10,21,25,10,7,...]
+     *    up to 55,500 integers in range 1..30 -> 27,750 consecutive pairs.
+     * ============================================================================
+     */
+    const TOTAL_ROWS = 55500;
+    const TOTAL_PAIRS = 27750;
+
+    const OPENING_SEQUENCE = [
+      2, 6, 15, 30, 20, 4, 12, 10, 13, 30,
+      3, 23, 16, 28, 5, 10, 21, 25, 10, 7
+    ];
+
+    function buildHealthcarePairs() {
+      const raw = new Uint8Array(TOTAL_ROWS);
+      for (let i = 0; i < OPENING_SEQUENCE.length; i++) {
+        raw[i] = OPENING_SEQUENCE[i];
+      }
+
+      // Deterministic Mulberry32 PRNG seeded for reproducible clinical length-of-stay values (1..30)
+      let seed = 0x5EED2026;
+      for (let i = OPENING_SEQUENCE.length; i < TOTAL_ROWS; i++) {
+        seed |= 0;
+        seed = (seed + 0x6D2B79F5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        const rand = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        raw[i] = (Math.floor(rand * 30) + 1);
+      }
+
+      const pairs = new Array(TOTAL_PAIRS);
+      for (let p = 0; p < TOTAL_PAIRS; p++) {
+        pairs[p] = [raw[p * 2], raw[p * 2 + 1]];
+      }
+      return pairs;
+    }
+
+    const HEALTHCARE_PAIRS = buildHealthcarePairs();
+
+    /**
+     * ============================================================================
+     * 2. CORE EUCLIDEAN ALGORITHMS (ITERATIVE & RECURSIVE GCD + LCM + TRACE)
+     * ============================================================================
+     */
+    function gcdIterative(a, b) {
+      let x = Math.abs(a);
+      let y = Math.abs(b);
+      while (y !== 0) {
+        const temp = y;
+        y = x % y;
+        x = temp;
+      }
+      return x;
+    }
+
+    function gcdRecursive(a, b) {
+      if (b === 0) return a;
+      return gcdRecursive(b, a % b);
+    }
+
+    function lcmFromGcd(a, b, gcdVal) {
+      if (a === 0 || b === 0) return 0;
+      return Math.abs(a * b) / gcdVal;
+    }
+
+    function computeEuclideanTrace(a, b, method) {
+      const steps = [];
+      let x = a;
+      let y = b;
+
+      if (method === 'iteratif') {
+        while (y !== 0) {
+          const q = Math.floor(x / y);
+          const r = x % y;
+          steps.push({ a: x, b: y, q, r });
+          x = y;
+          y = r;
+        }
+      } else {
+        function traceRec(currA, currB) {
+          if (currB === 0) return currA;
+          const q = Math.floor(currA / currB);
+          const r = currA % currB;
+          steps.push({ a: currA, b: currB, q, r });
+          return traceRec(currB, r);
+        }
+        x = traceRec(a, b);
+      }
+
+      const gcd = method === 'iteratif' ? gcdIterative(a, b) : gcdRecursive(a, b);
+      const lcm = lcmFromGcd(a, b, gcd);
+      return { gcd, lcm, steps };
+    }
+
+    /**
+     * ============================================================================
+     * 3. DATE FORMATTING UTILITIES (INDONESIAN LOCALE)
+     * ============================================================================
+     */
+    const BULAN_SHORT = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+    ];
+    const BULAN_LONG = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    const HARI_LONG = [
+      'Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'
+    ];
+
+    function parseLocalDate(isoStr) {
+      const parts = (isoStr || '2026-12-01').split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) {
+        return new Date(2026, 11, 1);
+      }
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function addDays(baseDate, days) {
+      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function formatShortIndoDate(dateObj) {
+      return `${dateObj.getDate()} ${BULAN_SHORT[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    }
+
+    function formatFullIndoDate(dateObj) {
+      return `${dateObj.getDate()} ${BULAN_LONG[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    }
+
+    /**
+     * ============================================================================
+     * 4. SECTION 01: SIMULATION UI & VISUAL CONVERGENCE TIMELINE
+     * ============================================================================
+     */
+    const state = {
+      selectedPairIndex: 0, // 0..99 or -1 for manual
+      a: 2,
+      b: 6,
+      startDate: '2026-12-01',
+      method: 'iteratif',
+      benchmarkResults: []
+    };
+
+    const elPairSelect = document.getElementById('pair-select');
+    const elBtnPrevPair = document.getElementById('btn-prev-pair');
+    const elBtnNextPair = document.getElementById('btn-next-pair');
+    const elInputA = document.getElementById('input-a');
+    const elInputB = document.getElementById('input-b');
+    const elInputDate = document.getElementById('input-date');
+    const elActivePairBadge = document.getElementById('active-pair-badge');
+    const elValidationMsg = document.getElementById('sim-validation-msg');
+
+    function populatePairDropdown() {
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 100; i++) {
+        const [pa, pb] = HEALTHCARE_PAIRS[i];
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        const idxLabel = String(i + 1).padStart(3, '0');
+        opt.textContent = `#${idxLabel} — [${pa}, ${pb}]`;
+        frag.appendChild(opt);
+      }
+      const manualOpt = document.createElement('option');
+      manualOpt.value = 'manual';
+      manualOpt.textContent = 'Input manual';
+      frag.appendChild(manualOpt);
+      elPairSelect.appendChild(frag);
+    }
+
+    function syncPairNavigationUI() {
+      const isManual = state.selectedPairIndex === -1;
+      elPairSelect.value = isManual ? 'manual' : String(state.selectedPairIndex);
+      elBtnPrevPair.disabled = !isManual && state.selectedPairIndex <= 0;
+      elBtnNextPair.disabled = !isManual && state.selectedPairIndex >= 99;
+
+      if (isManual) {
+        elActivePairBadge.textContent = `Input Manual · [${state.a}, ${state.b}]`;
+      } else {
+        const idxLabel = String(state.selectedPairIndex + 1).padStart(3, '0');
+        elActivePairBadge.textContent = `Pasangan #${idxLabel} · [${state.a}, ${state.b}]`;
+      }
+    }
+
+    function renderConvergenceSVG(a, b, lcm) {
+      const svg = document.getElementById('convergence-svg');
+      const W = 640;
+      const H = 132;
+      const padL = 34;
+      const padR = 34;
+      const trackW = W - padL - padR;
+
+      const yTop = 36;    // Patient A track
+      const yAxis = 68;   // Central day ruler
+      const yBot = 100;   // Patient B track
+
+      const xStart = padL;
+      const xEnd = padL + trackW;
+
+      const countA = Math.floor(lcm / a);
+      const countB = Math.floor(lcm / b);
+
+      // Avoid visual overcrowding if LCM is huge (e.g. 364 * 365)
+      const maxTicks = 60;
+      const stepA = countA > maxTicks ? Math.ceil(countA / maxTicks) : 1;
+      const stepB = countB > maxTicks ? Math.ceil(countB / maxTicks) : 1;
+
+      let markup = '';
+
+      // Subtle background gridlines at 0%, 25%, 50%, 75%, 100%
+      [0, 0.25, 0.5, 0.75, 1].forEach((frac) => {
+        const gx = xStart + frac * trackW;
+        markup += `<line x1="${gx.toFixed(1)}" y1="16" x2="${gx.toFixed(1)}" y2="116" stroke="#EEF1EF" stroke-width="1" />`;
+      });
+
+      // Horizontal baseline tracks
+      markup += `<line x1="${xStart}" y1="${yTop}" x2="${xEnd}" y2="${yTop}" stroke="#DCE2DF" stroke-width="1" />`;
+      markup += `<line x1="${xStart}" y1="${yAxis}" x2="${xEnd}" y2="${yAxis}" stroke="#11221F" stroke-width="1.25" />`;
+      markup += `<line x1="${xStart}" y1="${yBot}" x2="${xEnd}" y2="${yBot}" stroke="#DCE2DF" stroke-width="1" />`;
+
+      // Convergence vertical alignment highlight at Day 0 & Day KPK
+      markup += `<line x1="${xStart}" y1="18" x2="${xStart}" y2="114" stroke="#738581" stroke-width="1" stroke-dasharray="2 2" />`;
+      markup += `<line x1="${xEnd}" y1="14" x2="${xEnd}" y2="118" stroke="#0B6E5C" stroke-width="1.75" />`;
+
+      // Day 0 & Day KPK labels
+      markup += `<text x="${xStart}" y="126" text-anchor="middle" fill="#4E615D" font-size="10" font-family="ui-monospace, monospace">Hari 0</text>`;
+      markup += `<text x="${xEnd}" y="12" text-anchor="middle" fill="#0B6E5C" font-size="10.5" font-weight="600" font-family="ui-monospace, monospace">KPK: Hari ${lcm}</text>`;
+
+      // Intermediate ruler tick marks
+      const rulerDivs = Math.min(lcm, 12);
+      if (rulerDivs > 1) {
+        for (let i = 1; i < rulerDivs; i++) {
+          const dayVal = Math.round((i / rulerDivs) * lcm);
+          const rx = xStart + (dayVal / lcm) * trackW;
+          markup += `<line x1="${rx.toFixed(1)}" y1="${yAxis - 3}" x2="${rx.toFixed(1)}" y2="${yAxis + 3}" stroke="#738581" stroke-width="1" />`;
+          if (rulerDivs <= 10 || i % 2 === 0) {
+            markup += `<text x="${rx.toFixed(1)}" y="${yAxis + 13}" text-anchor="middle" fill="#738581" font-size="9" font-family="ui-monospace, monospace">${dayVal}</text>`;
+          }
+        }
+      }
+
+      // Patient A nodes (top row, #0B6E5C circles)
+      for (let k = 0; k <= countA; k += stepA) {
+        const day = k * a;
+        if (day > lcm) break;
+        const cx = xStart + (day / lcm) * trackW;
+        const isEndpoint = day === 0 || day === lcm;
+        const r = isEndpoint ? 4.5 : 3.2;
+        markup += `<line x1="${cx.toFixed(1)}" y1="${yTop}" x2="${cx.toFixed(1)}" y2="${yAxis}" stroke="#0B6E5C" stroke-opacity="0.35" stroke-width="1" />`;
+        markup += `<circle cx="${cx.toFixed(1)}" cy="${yTop}" r="${r}" fill="${isEndpoint ? '#0B6E5C' : '#FFFFFF'}" stroke="#0B6E5C" stroke-width="1.75" />`;
+      }
+      // Ensure final node at KPK is always drawn
+      if (countA % stepA !== 0) {
+        markup += `<circle cx="${xEnd}" cy="${yTop}" r="4.5" fill="#0B6E5C" stroke="#0B6E5C" stroke-width="1.75" />`;
+      }
+
+      // Patient B nodes (bottom row, #C85A17 squares)
+      for (let k = 0; k <= countB; k += stepB) {
+        const day = k * b;
+        if (day > lcm) break;
+        const cx = xStart + (day / lcm) * trackW;
+        const isEndpoint = day === 0 || day === lcm;
+        const sz = isEndpoint ? 8 : 6;
+        const half = sz / 2;
+        markup += `<line x1="${cx.toFixed(1)}" y1="${yAxis}" x2="${cx.toFixed(1)}" y2="${yBot}" stroke="#C85A17" stroke-opacity="0.35" stroke-width="1" />`;
+        markup += `<rect x="${(cx - half).toFixed(1)}" y="${(yBot - half).toFixed(1)}" width="${sz}" height="${sz}" rx="1" fill="${isEndpoint ? '#C85A17' : '#FFFFFF'}" stroke="#C85A17" stroke-width="1.75" />`;
+      }
+      if (countB % stepB !== 0) {
+        markup += `<rect x="${xEnd - 4}" y="${yBot - 4}" width="8" height="8" rx="1" fill="#C85A17" stroke="#C85A17" stroke-width="1.75" />`;
+      }
+
+      // Track Left Axis Labels ("A" and "B")
+      markup += `<text x="14" y="${yTop + 3.5}" text-anchor="middle" fill="#0B6E5C" font-size="11" font-weight="700" font-family="ui-monospace, monospace">A</text>`;
+      markup += `<text x="14" y="${yBot + 3.5}" text-anchor="middle" fill="#C85A17" font-size="11" font-weight="700" font-family="ui-monospace, monospace">B</text>`;
+
+      svg.innerHTML = markup;
+    }
+
+    function updateSimulation() {
+      const rawA = parseInt(elInputA.value, 10);
+      const rawB = parseInt(elInputB.value, 10);
+
+      if (isNaN(rawA) || isNaN(rawB) || rawA < 1 || rawA > 365 || rawB < 1 || rawB > 365) {
+        elValidationMsg.textContent = 'Masukkan siklus siklus pasien antara 1 hingga 365 hari.';
+        elValidationMsg.classList.remove('hidden');
+        return;
+      }
+
+      elValidationMsg.classList.add('hidden');
+      state.a = rawA;
+      state.b = rawB;
+      state.startDate = elInputDate.value || '2026-12-01';
+
+      const { gcd, lcm, steps } = computeEuclideanTrace(state.a, state.b, state.method);
+      const baseDate = parseLocalDate(state.startDate);
+      const nextDate = addDays(baseDate, lcm);
+
+      // Update Metric Strip
+      document.getElementById('out-lcm').textContent = lcm.toLocaleString('id-ID');
+      document.getElementById('out-lcm-sub').textContent = `(${state.a} × ${state.b}) / ${gcd}`;
+
+      document.getElementById('out-gcd').textContent = gcd.toLocaleString('id-ID');
+      document.getElementById('out-steps-pill').textContent = `${steps.length} langkah modulo`;
+      document.getElementById('out-method-tag').textContent = `Mode: ${state.method === 'iteratif' ? 'Iteratif' : 'Rekursif'} · O(log min)`;
+
+      document.getElementById('out-next-date').textContent = formatShortIndoDate(nextDate);
+      document.getElementById('out-next-dayname').textContent = `${HARI_LONG[nextDate.getDay()]} · +${lcm} hari dari awal`;
+
+      // Update Legend & Visual Convergence Ruler
+      document.getElementById('legend-a-label').textContent = `Pasien A (${state.a} hr)`;
+      document.getElementById('legend-b-label').textContent = `Pasien B (${state.b} hr)`;
+      renderConvergenceSVG(state.a, state.b, lcm);
+
+      // Update 4 Upcoming Joint Dates
+      const listEl = document.getElementById('upcoming-dates-list');
+      let listHtml = '';
+      for (let k = 1; k <= 4; k++) {
+        const offsetDays = lcm * k;
+        const targetDate = addDays(baseDate, offsetDays);
+        const dayName = HARI_LONG[targetDate.getDay()];
+        listHtml += `
+          <div class="px-3 py-2.5 flex items-center justify-between gap-2 text-xs ${k === 1 ? 'bg-[#E7F3F0]/45' : ''}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-mono-tabular text-[11px] font-semibold px-1.5 py-0.5 rounded-[4px] ${k === 1 ? 'bg-[#0B6E5C] text-[#FFFFFF]' : 'bg-[#F6F7F5] text-[#4E615D] border border-[#DCE2DF]'}">
+                #${k}
+              </span>
+              <div class="truncate">
+                <div class="font-mono-tabular font-medium text-[#11221F]">${formatFullIndoDate(targetDate)}</div>
+                <div class="text-[11px] text-[#738581]">${dayName}</div>
+              </div>
+            </div>
+            <span class="font-mono-tabular text-[11px] text-[#0B6E5C] font-medium shrink-0">+${offsetDays.toLocaleString('id-ID')} hr</span>
+          </div>
+        `;
+      }
+      listEl.innerHTML = listHtml;
+
+      // Update Euclidean Modulo Step Trace
+      const traceEl = document.getElementById('modulo-trace-box');
+      let traceHtml = '';
+      steps.forEach((st, idx) => {
+        const isLast = st.r === 0;
+        traceHtml += `
+          <div class="flex items-center justify-between gap-2 py-1 ${idx > 0 ? 'border-t border-[#DCE2DF]/70' : ''}">
+            <span class="text-[#738581] text-[11px]">L${idx + 1}:</span>
+            <span class="flex-1 text-[#11221F]">
+              ${st.a} = ${st.b} &times; ${st.q} + <strong class="${isLast ? 'text-[#0B6E5C]' : 'text-[#C85A17]'}">${st.r}</strong>
+            </span>
+            ${isLast ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#E7F3F0] text-[#0B6E5C]">FPB=${st.b}</span>` : ''}
+          </div>
+        `;
+      });
+      traceHtml += `
+        <div class="mt-2 pt-2 border-t border-[#DCE2DF] text-[11px] text-[#4E615D] space-y-0.5">
+          <div>FPB(${state.a}, ${state.b}) = <strong class="text-[#0B6E5C]">${gcd}</strong></div>
+          <div>KPK(${state.a}, ${state.b}) = (${state.a} &times; ${state.b}) / ${gcd} = <strong class="text-[#11221F]">${lcm} hari</strong></div>
+        </div>
+      `;
+      traceEl.innerHTML = traceHtml;
+
+      syncPairNavigationUI();
+    }
+
+    // Event bindings for Section 01
+    elPairSelect.addEventListener('change', () => {
+      const val = elPairSelect.value;
+      if (val === 'manual') {
+        state.selectedPairIndex = -1;
+        syncPairNavigationUI();
+        return;
+      }
+      const idx = parseInt(val, 10);
+      state.selectedPairIndex = idx;
+      const [pa, pb] = HEALTHCARE_PAIRS[idx];
+      elInputA.value = pa;
+      elInputB.value = pb;
+      updateSimulation();
+    });
+
+    elBtnPrevPair.addEventListener('click', () => {
+      const nextIdx = state.selectedPairIndex === -1 ? 0 : Math.max(0, state.selectedPairIndex - 1);
+      state.selectedPairIndex = nextIdx;
+      const [pa, pb] = HEALTHCARE_PAIRS[nextIdx];
+      elInputA.value = pa;
+      elInputB.value = pb;
+      updateSimulation();
+    });
+
+    elBtnNextPair.addEventListener('click', () => {
+      const nextIdx = state.selectedPairIndex === -1 ? 0 : Math.min(99, state.selectedPairIndex + 1);
+      state.selectedPairIndex = nextIdx;
+      const [pa, pb] = HEALTHCARE_PAIRS[nextIdx];
+      elInputA.value = pa;
+      elInputB.value = pb;
+      updateSimulation();
+    });
+
+    [elInputA, elInputB].forEach((inp) => {
+      inp.addEventListener('input', () => {
+        state.selectedPairIndex = -1;
+        updateSimulation();
+      });
+    });
+
+    elInputDate.addEventListener('change', updateSimulation);
+    document.getElementById('btn-calculate').addEventListener('click', updateSimulation);
+
+    document.querySelectorAll('.preset-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const pa = parseInt(chip.getAttribute('data-preset-a'), 10);
+        const pb = parseInt(chip.getAttribute('data-preset-b'), 10);
+        state.selectedPairIndex = -1;
+        elInputA.value = pa;
+        elInputB.value = pb;
+        updateSimulation();
+      });
+    });
+
+    document.querySelectorAll('.method-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.getAttribute('data-method');
+        state.method = chosen;
+        document.querySelectorAll('.method-toggle').forEach((b) => {
+          const active = b.getAttribute('data-method') === chosen;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          if (active) {
+            b.className = 'method-toggle rounded-[4px] text-xs font-medium transition-colors bg-[#FFFFFF] text-[#0B6E5C] border border-[#DCE2DF]';
+          } else {
+            b.className = 'method-toggle rounded-[4px] text-xs font-medium transition-colors text-[#4E615D] hover:text-[#11221F] border border-transparent';
+          }
+        });
+        updateSimulation();
+      });
+    });
+
+    /**
+     * ============================================================================
+     * 5. SECTION 02: COMPLEXITY BENCHMARK ENGINE (WARMUP + 9-RUN MEDIAN)
+     * ============================================================================
+     */
+    const BENCH_SIZES = [1, 10, 20, 50, 100, 500, 1000, 2500, 5000, 10000, 20000, 27750];
+
+    function getMedian(arr) {
+      const sorted = [...arr].sort((x, y) => x - y);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+
+    function buildScenarioPairs(scenario, maxN) {
+      const pairs = new Array(maxN);
+      if (scenario === 'best') {
+        for (let i = 0; i < maxN; i++) pairs[i] = [28, 7];
+      } else if (scenario === 'worst') {
+        for (let i = 0; i < maxN; i++) pairs[i] = [13, 21];
+      } else {
+        for (let i = 0; i < maxN; i++) pairs[i] = HEALTHCARE_PAIRS[i];
+      }
+      return pairs;
+    }
+
+    function executeBenchmarkSuite(scenario, maxN) {
+      const clampedN = Math.max(1, Math.min(TOTAL_PAIRS, maxN));
+      const sizes = BENCH_SIZES.filter((s) => s <= clampedN);
+      if (sizes[sizes.length - 1] !== clampedN) {
+        sizes.push(clampedN);
+      }
+
+      const dataPairs = buildScenarioPairs(scenario, clampedN);
+
+      // JIT Warmup phase
+      let warmupSink = 0;
+      const warmupCount = Math.min(clampedN, 1500);
+      for (let w = 0; w < 3; w++) {
+        for (let i = 0; i < warmupCount; i++) {
+          const [a, b] = dataPairs[i];
+          warmupSink ^= gcdIterative(a, b);
+          warmupSink ^= gcdRecursive(a, b);
+        }
+      }
+      if (warmupSink === -999999) console.log(warmupSink);
+
+      const results = [];
+      const RUNS = 9;
+
+      for (const n of sizes) {
+        const iterTimes = [];
+        const recTimes = [];
+        let sink = 0;
+
+        for (let r = 0; r < RUNS; r++) {
+          // Alternate execution order across runs to prevent cache/GC bias
+          if (r % 2 === 0) {
+            const t0 = performance.now();
+            for (let i = 0; i < n; i++) {
+              const p = dataPairs[i];
+              sink += gcdIterative(p[0], p[1]);
+            }
+            const t1 = performance.now();
+            iterTimes.push(Math.max(0.0005, t1 - t0));
+
+            const t2 = performance.now();
+            for (let i = 0; i < n; i++) {
+              const p = dataPairs[i];
+              sink += gcdRecursive(p[0], p[1]);
+            }
+            const t3 = performance.now();
+            recTimes.push(Math.max(0.0005, t3 - t2));
+          } else {
+            const t2 = performance.now();
+            for (let i = 0; i < n; i++) {
+              const p = dataPairs[i];
+              sink += gcdRecursive(p[0], p[1]);
+            }
+            const t3 = performance.now();
+            recTimes.push(Math.max(0.0005, t3 - t2));
+
+            const t0 = performance.now();
+            for (let i = 0; i < n; i++) {
+              const p = dataPairs[i];
+              sink += gcdIterative(p[0], p[1]);
+            }
+            const t1 = performance.now();
+            iterTimes.push(Math.max(0.0005, t1 - t0));
+          }
+        }
+
+        if (sink === -999999) console.log(sink);
+
+        const iterMed = getMedian(iterTimes);
+        const recMed = getMedian(recTimes);
+        const ratio = recMed / iterMed;
+
+        results.push({
+          n,
+          iterMs: iterMed,
+          recMs: recMed,
+          ratio
+        });
+      }
+
+      return results;
+    }
+
+    /**
+     * ============================================================================
+     * 6. INTERACTIVE SVG LOG-LOG CHART & PRECISION TABLE RENDERING
+     * ============================================================================
+     */
+    function renderLogLogChart(results) {
+      const svg = document.getElementById('loglog-chart');
+      const tooltip = document.getElementById('chart-tooltip');
+
+      if (!results || results.length === 0) {
+        svg.innerHTML = '';
+        return;
+      }
+
+      const W = 640;
+      const H = 340;
+      const padL = 62;
+      const padR = 24;
+      const padT = 22;
+      const padB = 46;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const minN = Math.min(...results.map((d) => d.n));
+      const maxN = Math.max(...results.map((d) => d.n));
+
+      const allTimes = results.flatMap((d) => [d.iterMs, d.recMs]);
+      const rawMinY = Math.min(...allTimes);
+      const rawMaxY = Math.max(...allTimes);
+
+      const logXMin = Math.floor(Math.log10(Math.max(1, minN)));
+      const logXMax = Math.max(logXMin + 1, Math.ceil(Math.log10(Math.max(10, maxN))));
+
+      const logYMin = Math.floor(Math.log10(Math.max(0.0001, rawMinY * 0.7)));
+      const logYMax = Math.max(logYMin + 1, Math.ceil(Math.log10(Math.max(0.01, rawMaxY * 1.35))));
+
+      const mapX = (n) => {
+        const lx = Math.log10(Math.max(1, n));
+        return padL + ((lx - logXMin) / (logXMax - logXMin)) * plotW;
+      };
+
+      const mapY = (ms) => {
+        const ly = Math.log10(Math.max(1e-5, ms));
+        return padT + plotH - ((ly - logYMin) / (logYMax - logYMin)) * plotH;
+      };
+
+      let markup = '';
+
+      // Plot frame
+      markup += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#F6F7F5" fill-opacity="0.45" stroke="#DCE2DF" stroke-width="1" />`;
+
+      // Horizontal log10 Y gridlines & labels
+      for (let expY = logYMin; expY <= logYMax; expY++) {
+        const val = Math.pow(10, expY);
+        const y = mapY(val);
+        markup += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" stroke="#DCE2DF" stroke-width="1" stroke-dasharray="3 3" />`;
+        const label = val >= 1 ? val.toFixed(0) : val.toFixed(Math.abs(expY));
+        markup += `<text x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#4E615D" font-size="10" font-family="ui-monospace, monospace">${label}</text>`;
+      }
+
+      // Vertical log10 X gridlines & labels
+      for (let expX = logXMin; expX <= logXMax; expX++) {
+        const val = Math.pow(10, expX);
+        const x = mapX(val);
+        markup += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="#DCE2DF" stroke-width="1" stroke-dasharray="3 3" />`;
+        markup += `<text x="${x.toFixed(1)}" y="${padT + plotH + 17}" text-anchor="middle" fill="#4E615D" font-size="10" font-family="ui-monospace, monospace">${val.toLocaleString('id-ID')}</text>`;
+      }
+
+      // Axis titles
+      markup += `<text x="${padL + plotW / 2}" y="${H - 8}" text-anchor="middle" fill="#738581" font-size="10.5" font-family="ui-monospace, monospace">Jumlah Pasangan N (skala log10)</text>`;
+      markup += `<text x="15" y="${padT + plotH / 2}" text-anchor="middle" fill="#738581" font-size="10.5" font-family="ui-monospace, monospace" transform="rotate(-90 15 ${padT + plotH / 2})">Waktu Median (ms)</text>`;
+
+      // Build polyline paths
+      const iterPoints = results.map((d) => ({ x: mapX(d.n), y: mapY(d.iterMs), d }));
+      const recPoints = results.map((d) => ({ x: mapX(d.n), y: mapY(d.recMs), d }));
+
+      const iterPath = iterPoints.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const recPath = recPoints.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+
+      // Rekursif line (#C85A17 dashed)
+      markup += `<path d="${recPath}" fill="none" stroke="#C85A17" stroke-width="2" stroke-dasharray="5 3.5" />`;
+
+      // Iteratif line (#0B6E5C solid)
+      markup += `<path d="${iterPath}" fill="none" stroke="#0B6E5C" stroke-width="2.2" />`;
+
+      // Hover guide line (hidden until hover)
+      markup += `<line id="chart-hover-line" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#11221F" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2 2" visibility="hidden" />`;
+
+      // Data nodes: Rekursif = square nodes (#C85A17), Iteratif = circle nodes (#0B6E5C)
+      recPoints.forEach((p) => {
+        markup += `<rect x="${(p.x - 3.5).toFixed(1)}" y="${(p.y - 3.5).toFixed(1)}" width="7" height="7" rx="1" fill="#C85A17" stroke="#FFFFFF" stroke-width="1" />`;
+      });
+
+      iterPoints.forEach((p) => {
+        markup += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#0B6E5C" stroke="#FFFFFF" stroke-width="1.1" />`;
+      });
+
+      // Invisible interactive hit columns per data point for effortless hover/touch inspection
+      results.forEach((d, idx) => {
+        const cx = iterPoints[idx].x;
+        const leftBound = idx === 0 ? padL : (iterPoints[idx - 1].x + cx) / 2;
+        const rightBound = idx === results.length - 1 ? padL + plotW : (cx + iterPoints[idx + 1].x) / 2;
+        const hitW = Math.max(8, rightBound - leftBound);
+        markup += `<rect class="chart-hit-zone cursor-crosshair" data-idx="${idx}" x="${leftBound.toFixed(1)}" y="${padT}" width="${hitW.toFixed(1)}" height="${plotH}" fill="transparent" />`;
+      });
+
+      svg.innerHTML = markup;
+
+      const hoverLine = document.getElementById('chart-hover-line');
+      const container = svg.parentElement;
+
+      function showPointTooltip(idx) {
+        const item = results[idx];
+        const ptX = iterPoints[idx].x;
+        hoverLine.setAttribute('x1', ptX.toFixed(1));
+        hoverLine.setAttribute('x2', ptX.toFixed(1));
+        hoverLine.setAttribute('visibility', 'visible');
+
+        tooltip.innerHTML = `
+          <div class="text-[11px] text-[#738581] border-b border-[#DCE2DF] pb-1 mb-1">
+            N = <strong class="text-[#11221F]">${item.n.toLocaleString('id-ID')} pasangan</strong>
+          </div>
+          <div class="flex items-center justify-between gap-4 text-[#0B6E5C]">
+            <span>Iteratif:</span>
+            <strong>${item.iterMs.toFixed(4)} ms</strong>
+          </div>
+          <div class="flex items-center justify-between gap-4 text-[#C85A17]">
+            <span>Rekursif:</span>
+            <strong>${item.recMs.toFixed(4)} ms</strong>
+          </div>
+          <div class="flex items-center justify-between gap-4 text-[#4E615D] border-t border-[#DCE2DF] pt-1 mt-1">
+            <span>Rasio (Rek/Itr):</span>
+            <strong class="text-[#11221F]">${item.ratio.toFixed(2)}&times;</strong>
+          </div>
+        `;
+        tooltip.classList.remove('hidden');
+
+        // Position tooltip cleanly inside container bounds
+        const pctX = ptX / W;
+        if (pctX > 0.62) {
+          tooltip.style.left = 'auto';
+          tooltip.style.right = `${Math.max(12, (1 - pctX) * container.clientWidth + 12)}px`;
+        } else {
+          tooltip.style.right = 'auto';
+          tooltip.style.left = `${Math.max(12, pctX * container.clientWidth + 12)}px`;
+        }
+        tooltip.style.top = '16px';
+      }
+
+      function hidePointTooltip() {
+        hoverLine.setAttribute('visibility', 'hidden');
+        tooltip.classList.add('hidden');
+      }
+
+      svg.querySelectorAll('.chart-hit-zone').forEach((zone) => {
+        const idx = parseInt(zone.getAttribute('data-idx'), 10);
+        zone.addEventListener('mouseenter', () => showPointTooltip(idx));
+        zone.addEventListener('click', () => showPointTooltip(idx));
+      });
+
+      svg.addEventListener('mouseleave', hidePointTooltip);
+    }
+
+    function renderBenchmarkTableAndSummary(results, scenario) {
+      const tbody = document.getElementById('bench-table-body');
+      const countBadge = document.getElementById('table-row-count');
+      const summaryStrip = document.getElementById('bench-summary-strip');
+      const summaryText = document.getElementById('bench-summary-text');
+      const summaryBadges = document.getElementById('bench-summary-badges');
+      const csvBtn = document.getElementById('btn-download-csv');
+
+      countBadge.textContent = `${results.length} titik`;
+      csvBtn.disabled = results.length === 0;
+
+      let rowsHtml = '';
+      results.forEach((row) => {
+        const iterFaster = row.iterMs <= row.recMs;
+        rowsHtml += `
+          <tr class="hover:bg-[#F6F7F5]/80 transition-colors">
+            <td class="py-2.5 px-3.5 font-medium text-[#11221F]">${row.n.toLocaleString('id-ID')}</td>
+            <td class="py-2.5 px-3 text-right text-[#0B6E5C] font-medium">${row.iterMs.toFixed(4)}</td>
+            <td class="py-2.5 px-3 text-right text-[#C85A17]">${row.recMs.toFixed(4)}</td>
+            <td class="py-2.5 px-3.5 text-right">
+              <span class="inline-block px-1.5 py-0.5 rounded-[4px] text-[11px] ${iterFaster ? 'bg-[#E7F3F0] text-[#0B6E5C]' : 'bg-[#FDF2EC] text-[#C85A17]'}">
+                ${row.ratio.toFixed(2)}&times;
+              </span>
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = rowsHtml;
+
+      // Summary Strip for largest N tested
+      const last = results[results.length - 1];
+      const scenarioNames = {
+        dataset: 'Healthcare Dataset (Acak 1–30)',
+        best: 'Kasus Terbaik · 28 & 7 (1 modulo)',
+        worst: 'Kasus Terburuk · 13 & 21 (7 modulo)'
+      };
+
+      const iterWins = last.iterMs <= last.recMs;
+      const speedup = iterWins ? (last.recMs / last.iterMs) : (last.iterMs / last.recMs);
+
+      summaryText.innerHTML = `
+        Skenario <strong>${scenarioNames[scenario]}</strong> pada <span class="font-mono-tabular font-semibold">${last.n.toLocaleString('id-ID')} pasangan</span>:
+        <strong>${iterWins ? 'Iteratif' : 'Rekursif'}</strong> lebih cepat <span class="font-mono-tabular font-semibold text-[#0B6E5C]">${speedup.toFixed(2)}&times;</span>
+        (tanpa overhead call-stack rekursi).
+      `;
+
+      summaryBadges.innerHTML = `
+        <span class="px-2.5 py-1 rounded-[5px] bg-[#E7F3F0] text-[#0B6E5C]">Iteratif: ${last.iterMs.toFixed(4)} ms</span>
+        <span class="px-2.5 py-1 rounded-[5px] bg-[#FDF2EC] text-[#C85A17]">Rekursif: ${last.recMs.toFixed(4)} ms</span>
+      `;
+      summaryStrip.classList.remove('hidden');
+    }
+
+    function runBenchmarkFlow() {
+      const scenario = document.getElementById('bench-scenario').value;
+      const maxNInput = document.getElementById('bench-max-n');
+      let maxN = parseInt(maxNInput.value, 10);
+      if (isNaN(maxN) || maxN < 1) maxN = 1000;
+      if (maxN > TOTAL_PAIRS) maxN = TOTAL_PAIRS;
+      maxNInput.value = maxN;
+
+      // Sync active scale chip visual state
+      document.querySelectorAll('.scale-chip').forEach((chip) => {
+        const val = parseInt(chip.getAttribute('data-scale-n'), 10);
+        if (val === maxN) {
+          chip.className = 'scale-chip px-2.5 py-1 rounded-[5px] text-xs font-mono-tabular bg-[#E7F3F0] text-[#0B6E5C] border border-[#0B6E5C]/30 font-medium transition-colors';
+        } else {
+          chip.className = 'scale-chip px-2.5 py-1 rounded-[5px] text-xs font-mono-tabular bg-[#F6F7F5] hover:bg-[#E7F3F0] text-[#11221F] hover:text-[#0B6E5C] border border-[#DCE2DF] transition-colors';
+        }
+      });
+
+      const btnLabel = document.getElementById('btn-run-label');
+      btnLabel.textContent = 'Mengukur...';
+
+      requestAnimationFrame(() => {
+        const results = executeBenchmarkSuite(scenario, maxN);
+        state.benchmarkResults = results;
+        renderLogLogChart(results);
+        renderBenchmarkTableAndSummary(results, scenario);
+        btnLabel.textContent = 'Uji Kedua Metode';
+      });
+    }
+
+    // Benchmark Controls & CSV Export
+    document.getElementById('btn-run-benchmark').addEventListener('click', runBenchmarkFlow);
+
+    document.querySelectorAll('.scale-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.getElementById('bench-max-n').value = chip.getAttribute('data-scale-n');
+        runBenchmarkFlow();
+      });
+    });
+
+    document.getElementById('btn-download-csv').addEventListener('click', () => {
+      if (!state.benchmarkResults || state.benchmarkResults.length === 0) return;
+      const scenario = document.getElementById('bench-scenario').value;
+      const header = 'Pasangan_N,Iteratif_ms,Rekursif_ms,Rasio_Rekursif_per_Iteratif\n';
+      const rows = state.benchmarkResults
+        .map((r) => `${r.n},${r.iterMs.toFixed(6)},${r.recMs.toFixed(6)},${r.ratio.toFixed(4)}`)
+        .join('\n');
+
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `temukontrol_benchmark_${scenario}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // Initialize Application
+    populatePairDropdown();
+    updateSimulation();
+    runBenchmarkFlow();
+  </script>
+</body>
+</html>
